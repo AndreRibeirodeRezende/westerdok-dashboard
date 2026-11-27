@@ -167,17 +167,18 @@
     <div class="sources-box">
         <div class="title">Data sources</div>
         <ol>
-            <li><strong>Deltares</strong> — Water quality and sediment assessment, Westerdok basin.</li>
-            <li><strong>Waternet</strong> — Operational water-quality monitoring, 2020–2021.</li>
-            <li><strong>AMS Institute Living Lab (2021)</strong> — Field measurements of the Westerdok bubble curtain.</li>
-            <li><strong>Dutch Water Sector</strong> — Bubble Barrier capture rates and energy figures.</li>
-            <li><strong>Water board AGV</strong> — Operational data, investment and maintenance.</li>
-            <li><strong>WUR</strong> — Independent assessment of the Westerdok installation.</li>
-            <li><strong>Rijkswaterstaat</strong> — National water-level and navigation data (NAP).</li>
-            <li><strong>TGBB / CORDIS 878134</strong> — Technical feasibility (EU Horizon 2020).</li>
-            <li><strong>Hydro International</strong> — Bubble Barrier in Amsterdam canals (2020).</li>
-            <li><strong>KWR (2021)</strong> — Microplastic discharge and bubble-curtain abatement.</li>
-            <li class="new-source"><strong>PDOK / Amsterdam Open Geodata</strong> — Official bathymetry: 2.77 m NAP (200 samples, bounding box Westerdok).</li>
+            <li><strong>Deltares</strong> — Water quality and sediment assessment, Westerdok basin; bubble-curtain performance data.</li>
+            <li><strong>Waternet</strong> — Operational water-quality monitoring and dissolved-oxygen profiles, 2020–2021.</li>
+            <li><strong>AMS Institute Living Lab (2021)</strong> — "What is under your water?"; field measurements of the Westerdok bubble curtain.</li>
+            <li><strong>Dutch Water Sector</strong> — Coverage of the Great Bubble Barrier; reported capture rates and energy figures.</li>
+            <li><strong>Water board Amstel, Gooi en Vecht (AGV)</strong> — Operational data, investment and maintenance figures.</li>
+            <li><strong>Wageningen University &amp; Research (WUR)</strong> — Independent assessment of the Westerdok installation.</li>
+            <li><strong>Rijkswaterstaat</strong> — National water-level and navigation data (NAP reference).</li>
+            <li><strong>TGBB / CORDIS Project 878134</strong> — Technical feasibility and market study (EU Horizon 2020).</li>
+            <li><strong>Hydro International</strong> — "This is how the Bubble Barrier collects plastics from the Amsterdam canals" (2020).</li>
+            <li><strong>KWR Water Research Institute (2021)</strong> — Study on microplastic discharge and bubble-curtain abatement.</li>
+            <li class="new-source"><strong>PDOK / Amsterdam Open Geodata (2026)</strong> — Official bathymetry: 2.77 m NAP (mean), range 2.02–3.49 m, σ = 0.44 m, 200 samples within Westerdok bounding box. Reference: Normaal Amsterdams Peil (NAP).</li>
+            <li><strong>Plastic Soup Foundation</strong> — Monitoring of captured waste and plastic composition (Westerdok pilot).</li>
         </ol>
     </div>
     <div class="ref">
@@ -191,8 +192,8 @@
     <div class="bathymetry-banner">
         <div class="icon">🌊</div>
         <div class="content">
-            <h3>Official bathymetry integrated: 2.77 m NAP</h3>
-            <p>The model now uses the <strong>measured depth of 2.77 m NAP</strong> (PDOK / Amsterdam Open Geodata, 200 samples) instead of the previous assumption of 3.5 m. This reduces hydrostatic pressure by <strong>11%</strong>, increasing estimated air flow for the same 10 kW compressor power and refining the energy-cost projections.</p>
+            <h3>Official bathymetry integrated: 2.77 m NAP (PDOK / Amsterdam Open Geodata)</h3>
+            <p>The model now uses the <strong>measured depth of 2.77 m NAP</strong> (PDOK / Amsterdam Open Geodata, 200 samples within the Westerdok bounding box) instead of the previous assumption of 3.5 m. This reduces hydrostatic pressure by <strong>11%</strong>, increasing the estimated air flow for the same 10 kW compressor power and refining the energy-cost projections. Range: 2.02–3.49 m (σ = 0.44 m).</p>
         </div>
     </div>
     <div class="status-banner verde">
@@ -212,8 +213,8 @@
         <div class="chart-card"><h3>Pareto Frontier — Efficiency vs. Cost</h3><div class="chart-desc">Each point is a possible inclination. The curve connects the non-dominated points (best efficiency for each cost level).</div><div class="chart-container"><canvas id="chartPareto"></canvas></div></div>
     </div>
     <div class="chart-row">
-        <div class="chart-card"><h3>Hydraulic Power vs. Channel Depth</h3><div class="chart-desc">Sensitivity analysis: how hydrostatic pressure (and thus required power) varies with depth. The green marker shows the measured Westerdok depth (2.77 m NAP).</div><div class="chart-container"><canvas id="chartProfundidade"></canvas></div></div>
-        <div class="chart-card"><h3>Air Flow Rate vs. Channel Depth (fixed 10 kW)</h3><div class="chart-desc">Engineering reverse: for a fixed 10 kW compressor, how much air flow is available at each depth. Deeper = more pressure = less flow.</div><div class="chart-container"><canvas id="chartVazaoProfundidade"></canvas></div></div>
+        <div class="chart-card"><h3>Hydraulic Power vs. Channel Depth</h3><div class="chart-desc">Sensitivity analysis: how hydrostatic pressure (and thus required power) varies with depth. The green marker shows the measured Westerdok depth (2.77 m NAP, PDOK / Amsterdam Open Geodata).</div><div class="chart-container"><canvas id="chartProfundidade"></canvas></div></div>
+        <div class="chart-card"><h3>Air Flow Rate vs. Channel Depth (fixed 10 kW)</h3><div class="chart-desc">Engineering reverse: for a fixed 10 kW compressor, how much air flow is available at each depth. Deeper = more pressure = less flow. Green marker: measured Westerdok depth (PDOK).</div><div class="chart-container"><canvas id="chartVazaoProfundidade"></canvas></div></div>
     </div>
     <div class="insight-card">
         <h3>💡 Opportunity identified by modeling</h3>
@@ -229,23 +230,23 @@
         <ol>
             <li><strong>Deltares</strong> — Water quality and sediment assessment, Westerdok basin; bubble-curtain performance data (2019–2021).</li>
             <li><strong>Waternet</strong> — Operational water-quality monitoring and dissolved-oxygen profiles, Westerdok, 2020–2021.</li>
-            <li><strong>AMS Institute Living Lab (2021)</strong> — "What is under your water? Bubbles that Clean"; field measurements of the Westerdok bubble curtain.</li>
+            <li><strong>AMS Institute Living Lab (2021)</strong> — "What is under your water? Bubbles that Clean"; field measurements of the Westerdok bubble curtain, dissolved-oxygen mapping.</li>
             <li><strong>Dutch Water Sector</strong> — Coverage of the Great Bubble Barrier; reported capture rates and energy figures (2020).</li>
             <li><strong>Water board Amstel, Gooi en Vecht (AGV)</strong> — Operational data, investment and maintenance figures.</li>
             <li><strong>Wageningen University &amp; Research (WUR)</strong> — Independent assessment of the Westerdok installation.</li>
-            <li><strong>Rijkswaterstaat</strong> — National water-level and navigation data (NAP reference).</li>
-            <li><strong>TGBB / CORDIS Project 878134</strong> — The Great Bubble Barrier: technical feasibility and European market study (EU Horizon 2020).</li>
+            <li><strong>Rijkswaterstaat</strong> — National water-level and navigation data (NAP reference; Berichten aan Zeevarenden).</li>
+            <li><strong>TGBB / CORDIS Project 878134</strong> — The Great Bubble Barrier: technical feasibility and European market study (EU Horizon 2020, 2020).</li>
             <li><strong>Hydro International</strong> — "This is how the Bubble Barrier collects plastics from the Amsterdam canals" (2020).</li>
-            <li><strong>KWR Water Research Institute (2021)</strong> — Study on microplastic discharge via wastewater plants and bubble-curtain abatement.</li>
-            <li class="new-source"><strong>PDOK / Amsterdam Open Geodata (2026)</strong> — Official bathymetry: 2.77 m NAP (mean), range 2.02–3.49 m, σ = 0.44 m, 200 samples within Westerdok bounding box. Reference: Normaal Amsterdams Peil (NAP).</li>
+            <li><strong>KWR Water Research Institute (2021)</strong> — Study on microplastic discharge via wastewater plants and bubble-curtain abatement (KWR Report 2021.027).</li>
+            <li class="new-source"><strong>PDOK / Amsterdam Open Geodata (2026)</strong> — Official bathymetry: 2.77 m NAP (mean), range 2.02–3.49 m, σ = 0.44 m, 200 samples within Westerdok bounding box. Reference: Normaal Amsterdams Peil (NAP). Source: Publieke Dienstverlening Op de Kaart (Kadaster, Netherlands).</li>
             <li><strong>Plastic Soup Foundation</strong> — Monitoring of captured waste and plastic composition (Westerdok pilot).</li>
         </ol>
     </div>
     <div class="cta-card">
-        <div class="cta-text"><h3>Next step</h3><p>This dashboard models the current linear configuration with <strong>official bathymetry (2.77 m NAP)</strong>. The same framework can explore alternative air-injection configurations. A technical presentation, under confidentiality agreement, can detail the scope of that exploration.</p></div>
+        <div class="cta-text"><h3>Next step</h3><p>This dashboard models the current linear configuration with <strong>official bathymetry (2.77 m NAP, PDOK / Amsterdam Open Geodata)</strong>. The same framework can explore alternative air-injection configurations. A technical presentation, under confidentiality agreement, can detail the scope of that exploration.</p></div>
         <button class="cta-button" onclick="alert('Request registered.\\n\\nWe will contact you to schedule the technical presentation under confidentiality.')">Request Technical Presentation</button>
     </div>
-    <div class="disclaimer"><strong>Methodological note:</strong> the values presented are modeling projections calibrated against Westerdok operational data and the AMS Institute Living Lab (2021). The optimum inclination is calculated assuming no navigational or geometric constraints; in practice, inclination may be limited by channel configuration. Field validation is a necessary condition for confirming projected gains. This dashboard is a potential assessment tool, not a performance guarantee. Bathymetry data sourced from PDOK / Amsterdam Open Geodata (200 samples, bounding box Westerdok).</div>
+    <div class="disclaimer"><strong>Methodological note:</strong> the values presented are modeling projections calibrated against Westerdok operational data and the AMS Institute Living Lab (2021). The optimum inclination is calculated assuming no navigational or geometric constraints; in practice, inclination may be limited by channel configuration. Field validation is a necessary condition for confirming projected gains. This dashboard is a potential assessment tool, not a performance guarantee. <strong>Bathymetry data sourced from PDOK / Amsterdam Open Geodata (200 samples, bounding box Westerdok, 2026).</strong></div>
 </main>
 <script>
 const WESTERDOK = { angulo: 45, vazao: 0.05, corrente: 0.4, profundidade: 2.77, largura: 30, tarifa: 0.25 };
@@ -331,7 +332,7 @@ function initCharts() {
         data: { datasets: [
             { label: 'Hydraulic power (kW)', data: depths.map((d, i) => ({ x: d, y: powerData[i] })), borderColor: '#2b6cb0', backgroundColor: 'rgba(43,108,176,0.08)', tension: 0.3, fill: true, pointRadius: 0, borderWidth: 2.5, yAxisID: 'y' },
             { label: 'Absolute pressure (kPa)', data: depths.map((d, i) => ({ x: d, y: pressData[i] })), borderColor: '#ed8936', backgroundColor: 'rgba(237,137,54,0.05)', tension: 0.3, fill: true, pointRadius: 0, borderWidth: 2, borderDash: [4, 3], yAxisID: 'y1' },
-            { label: 'Westerdok (2.77 m NAP)', data: [{ x: 2.77, y: potenciaKW(estado.vazao, 2.77, estado.largura, estado.angulo) }], backgroundColor: '#48bb78', borderColor: '#38a169', pointRadius: 10, showLine: false, borderWidth: 2, yAxisID: 'y' }
+            { label: 'Westerdok (2.77 m NAP, PDOK)', data: [{ x: 2.77, y: potenciaKW(estado.vazao, 2.77, estado.largura, estado.angulo) }], backgroundColor: '#48bb78', borderColor: '#38a169', pointRadius: 10, showLine: false, borderWidth: 2, yAxisID: 'y' }
         ]},
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 9 }, padding: 8 } } }, scales: { x: { type: 'linear', min: 2, max: 6, title: { display: true, text: 'Channel depth (m)', font: { size: 10 } } }, y: { type: 'linear', position: 'left', title: { display: true, text: 'Power (kW)', font: { size: 10 } } }, y1: { type: 'linear', position: 'right', title: { display: true, text: 'Pressure (kPa)', font: { size: 10 } }, grid: { drawOnChartArea: false } } } }
     });
@@ -342,7 +343,7 @@ function initCharts() {
         type: 'line',
         data: { datasets: [
             { label: 'Air flow rate (m³/h)', data: depths.map((d, i) => ({ x: d, y: vazaoData[i] })), borderColor: '#48bb78', backgroundColor: 'rgba(72,187,120,0.08)', tension: 0.3, fill: true, pointRadius: 0, borderWidth: 2.5 },
-            { label: 'Westerdok (2.77 m NAP)', data: [{ x: 2.77, y: vazaoData[Math.round((2.77-2)/0.05)] }], backgroundColor: '#ed8936', borderColor: '#dd6b20', pointRadius: 10, showLine: false, borderWidth: 2 }
+            { label: 'Westerdok (2.77 m NAP, PDOK)', data: [{ x: 2.77, y: vazaoData[Math.round((2.77-2)/0.05)] }], backgroundColor: '#ed8936', borderColor: '#dd6b20', pointRadius: 10, showLine: false, borderWidth: 2 }
         ]},
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 9 }, padding: 8 } } }, scales: { x: { type: 'linear', min: 2, max: 6, title: { display: true, text: 'Channel depth (m)', font: { size: 10 } } }, y: { title: { display: true, text: 'Air flow rate (m³/h)', font: { size: 10 } } } } }
     });
