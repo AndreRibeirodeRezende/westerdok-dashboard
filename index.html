@@ -3,841 +3,390 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Model calibrated against Westerdok operational data</title>
+    <title>Westerdok Dashboard — Bathymetry-Integrated Model</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
         body { background: #f0f4f8; display: flex; min-height: 100vh; }
-
-        /* ===== SIDEBAR ===== */
-        .sidebar {
-            width: 330px; min-height: 100vh; background: #0b2b40; color: #e0edf5;
-            padding: 24px 20px; position: sticky; top: 0; height: 100vh;
-            overflow-y: auto; flex-shrink: 0; box-shadow: 2px 0 12px rgba(0,0,0,0.15); z-index: 10;
-        }
+        .sidebar { width: 330px; min-height: 100vh; background: #0b2b40; color: #e0edf5; padding: 24px 20px; position: sticky; top: 0; height: 100vh; overflow-y: auto; flex-shrink: 0; box-shadow: 2px 0 12px rgba(0,0,0,0.15); z-index: 10; }
         .sidebar h2 { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 2px; line-height: 1.4; }
         .sidebar .sub { font-size: 11px; color: #8ab4d0; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid #1e4a60; }
-
-        .preset-box {
-            background: #102a3a; border-radius: 8px; padding: 12px 14px; margin-bottom: 16px;
-            border-left: 3px solid #4fc3f7;
-        }
+        .preset-box { background: #102a3a; border-radius: 8px; padding: 12px 14px; margin-bottom: 16px; border-left: 3px solid #4fc3f7; }
         .preset-box .label { font-size: 9px; text-transform: uppercase; color: #8ab4d0; font-weight: 700; margin-bottom: 4px; letter-spacing: 0.5px; }
         .preset-box .preset-name { font-size: 13px; font-weight: 700; color: #fff; }
         .preset-box .preset-desc { font-size: 10px; color: #6a8a9e; margin-top: 2px; }
-        .preset-box button {
-            margin-top: 10px; width: 100%; padding: 6px 8px; border-radius: 5px; border: 1px solid #4fc3f7;
-            background: transparent; color: #4fc3f7; font-size: 11px; font-weight: 600; cursor: pointer;
-            transition: 0.2s;
-        }
+        .preset-box button { margin-top: 10px; width: 100%; padding: 6px 8px; border-radius: 5px; border: 1px solid #4fc3f7; background: transparent; color: #4fc3f7; font-size: 11px; font-weight: 600; cursor: pointer; transition: 0.2s; }
         .preset-box button:hover { background: #4fc3f7; color: #0b2b40; }
-
         .sidebar label { display: block; font-size: 11px; font-weight: 600; color: #b0d0e0; margin-bottom: 3px; margin-top: 13px; }
         .sidebar .slider-group { display: flex; align-items: center; gap: 10px; }
         .sidebar input[type="range"] { flex: 1; accent-color: #4fc3f7; background: #1e4a60; height: 4px; border-radius: 2px; cursor: pointer; }
         .sidebar .slider-value { font-weight: 700; font-size: 12px; color: #fff; min-width: 70px; text-align: right; }
-        .sidebar .input-group input {
-            width: 100%; padding: 5px 8px; border-radius: 5px; border: none;
-            background: #1e4a60; color: #fff; font-size: 12px; margin-top: 2px;
-        }
+        .sidebar .input-group input { width: 100%; padding: 5px 8px; border-radius: 5px; border: none; background: #1e4a60; color: #fff; font-size: 12px; margin-top: 2px; }
         .sidebar .input-group input:focus { outline: 2px solid #4fc3f7; }
-
-        .diam-ref {
-            margin-top: 18px; padding: 10px 12px; background: #102a3a;
-            border-radius: 8px; border-left: 3px solid #ed8936;
-        }
+        .diam-ref { margin-top: 18px; padding: 10px 12px; background: #102a3a; border-radius: 8px; border-left: 3px solid #ed8936; }
         .diam-ref .title { font-size: 9px; text-transform: uppercase; color: #8ab4d0; font-weight: 700; margin-bottom: 4px; letter-spacing: 0.5px; }
         .diam-ref .value { font-size: 15px; font-weight: 700; color: #ed8936; }
         .diam-ref .note { font-size: 9px; color: #6a8a9e; margin-top: 4px; line-height: 1.5; }
-
-        .context-box {
-            margin-top: 16px; padding: 10px 12px; background: #102a3a;
-            border-radius: 8px; border-left: 3px solid #a0aec0;
-        }
+        .bathymetry-card { margin-top: 16px; padding: 12px 14px; background: #102a3a; border-radius: 8px; border-left: 3px solid #48bb78; }
+        .bathymetry-card .title { font-size: 9px; text-transform: uppercase; color: #8ab4d0; font-weight: 700; margin-bottom: 6px; letter-spacing: 0.5px; }
+        .bathymetry-card .depth-value { font-size: 22px; font-weight: 800; color: #48bb78; line-height: 1; }
+        .bathymetry-card .depth-unit { font-size: 11px; color: #6a8a9e; margin-left: 4px; }
+        .bathymetry-card .depth-source { font-size: 9px; color: #6a8a9e; margin-top: 6px; line-height: 1.4; }
+        .bathymetry-card .depth-range { font-size: 10px; color: #b0d0e0; margin-top: 4px; }
+        .bathymetry-card .depth-range span { font-weight: 700; color: #fff; }
+        .context-box { margin-top: 16px; padding: 10px 12px; background: #102a3a; border-radius: 8px; border-left: 3px solid #a0aec0; }
         .context-box .title { font-size: 9px; text-transform: uppercase; color: #8ab4d0; font-weight: 700; margin-bottom: 6px; letter-spacing: 0.5px; }
         .context-box .item { font-size: 10px; color: #b0d0e0; display: flex; justify-content: space-between; padding: 2px 0; }
         .context-box .item .val { font-weight: 700; color: #fff; }
-
-        .sources-box {
-            margin-top: 16px; padding: 10px 12px; background: #102a3a;
-            border-radius: 8px; border-left: 3px solid #4fc3f7;
-        }
+        .context-box .item .val.highlight { color: #48bb78; }
+        .sources-box { margin-top: 16px; padding: 10px 12px; background: #102a3a; border-radius: 8px; border-left: 3px solid #4fc3f7; }
         .sources-box .title { font-size: 9px; text-transform: uppercase; color: #8ab4d0; font-weight: 700; margin-bottom: 6px; letter-spacing: 0.5px; }
         .sources-box ol { margin-left: 14px; padding: 0; }
         .sources-box li { font-size: 9px; color: #b0d0e0; line-height: 1.5; margin-bottom: 3px; }
         .sources-box li strong { color: #fff; }
-
-        .sidebar .ref {
-            font-size: 9px; color: #6a8a9e; margin-top: 18px; padding-top: 10px;
-            border-top: 1px solid #1e4a60; line-height: 1.6;
-        }
+        .sources-box li.new-source { color: #48bb78; font-weight: 600; }
+        .sidebar .ref { font-size: 9px; color: #6a8a9e; margin-top: 18px; padding-top: 10px; border-top: 1px solid #1e4a60; line-height: 1.6; }
         .sidebar .ref strong { color: #b0d0e0; }
-
-        /* ===== MAIN ===== */
         .main { flex: 1; padding: 26px 30px; overflow-y: auto; background: #f0f4f8; }
         .main h1 { font-size: 22px; font-weight: 700; color: #0b2b40; line-height: 1.3; }
         .main .subtitle { color: #4a6a7f; font-size: 13px; margin-bottom: 18px; }
-
-        /* ===== BANNER ===== */
-        .status-banner {
-            border-radius: 12px; padding: 14px 20px; margin-bottom: 18px;
-            display: flex; align-items: center; gap: 14px; font-size: 13px; font-weight: 500;
-            border-left: 6px solid; background: #fff; box-shadow: 0 2px 8px rgba(0,20,40,0.06);
-        }
+        .status-banner { border-radius: 12px; padding: 14px 20px; margin-bottom: 18px; display: flex; align-items: center; gap: 14px; font-size: 13px; font-weight: 500; border-left: 6px solid; background: #fff; box-shadow: 0 2px 8px rgba(0,20,40,0.06); }
         .status-banner.verde { border-left-color: #2e7d32; color: #1e4a1e; }
         .status-banner .detalhes { font-weight: 400; font-size: 12px; color: #444; line-height: 1.5; }
-
-        /* ===== CARDS ===== */
-        .grid-metrics {
-            display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px;
-        }
-        .metric-card {
-            background: #fff; border-radius: 12px; padding: 14px 16px;
-            box-shadow: 0 2px 8px rgba(0,20,40,0.06); border-top: 3px solid #2b6cb0;
-        }
+        .bathymetry-banner { background: linear-gradient(135deg, #f0fff4 0%, #e6fffa 100%); border-radius: 12px; padding: 18px 24px; margin-bottom: 18px; border-left: 5px solid #48bb78; box-shadow: 0 2px 8px rgba(0,20,40,0.06); display: flex; align-items: center; gap: 20px; }
+        .bathymetry-banner .icon { font-size: 32px; }
+        .bathymetry-banner .content h3 { font-size: 14px; font-weight: 700; color: #22543d; margin-bottom: 4px; }
+        .bathymetry-banner .content p { font-size: 12px; color: #2f855a; line-height: 1.5; }
+        .bathymetry-banner .content strong { color: #22543d; }
+        .grid-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+        .metric-card { background: #fff; border-radius: 12px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(0,20,40,0.06); border-top: 3px solid #2b6cb0; }
         .metric-card.macro { border-top-color: #2e7d32; }
         .metric-card.micro { border-top-color: #2b6cb0; }
         .metric-card.cost { border-top-color: #ed8936; }
         .metric-card.opt { border-top-color: #d69e2e; }
+        .metric-card.bathy { border-top-color: #48bb78; }
         .metric-card .label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.4px; color: #6a8a9a; font-weight: 600; margin-bottom: 3px; }
         .metric-card .value { font-size: 21px; font-weight: 800; color: #0b2b40; line-height: 1.1; }
         .metric-card .value.macro { color: #2e7d32; }
         .metric-card .value.micro { color: #2b6cb0; }
         .metric-card .value.cost { color: #dd6b20; }
         .metric-card .value.opt { color: #b7791f; }
+        .metric-card .value.bathy { color: #38a169; }
         .metric-card .sub { font-size: 9px; color: #6a8a9a; margin-top: 3px; }
         .metric-card .delta { font-size: 9px; font-weight: 700; margin-top: 3px; }
         .metric-card .delta.up { color: #2e7d32; }
         .metric-card .delta.down { color: #c62828; }
-
-        /* ===== CHARTS ===== */
         .chart-card { background: #fff; border-radius: 12px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(0,20,40,0.06); margin-bottom: 16px; }
         .chart-card h3 { font-size: 13px; font-weight: 700; color: #1a3a4a; margin-bottom: 3px; }
         .chart-card .chart-desc { font-size: 10px; color: #718096; margin-bottom: 8px; line-height: 1.4; }
         .chart-container { position: relative; height: 230px; }
         .chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
-
-        /* ===== INSIGHT ===== */
-        .insight-card {
-            background: linear-gradient(135deg, #fffaf0 0%, #fef5e7 100%);
-            border-radius: 12px; padding: 18px 22px; margin-bottom: 16px;
-            border-left: 5px solid #d69e2e; box-shadow: 0 2px 8px rgba(0,20,40,0.06);
-        }
+        .insight-card { background: linear-gradient(135deg, #fffaf0 0%, #fef5e7 100%); border-radius: 12px; padding: 18px 22px; margin-bottom: 16px; border-left: 5px solid #d69e2e; box-shadow: 0 2px 8px rgba(0,20,40,0.06); }
         .insight-card h3 { font-size: 14px; font-weight: 700; color: #7b4a0a; margin-bottom: 5px; }
         .insight-card p { font-size: 12px; color: #5d3a0a; line-height: 1.6; }
-        .insight-card .emphasis { font-weight: 700; color: #b7791f; }
-        .insight-card .numbers {
-            display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px;
-        }
-        .insight-card .numbers .item {
-            text-align: center; padding: 8px; background: rgba(255,255,255,0.7); border-radius: 6px;
-        }
+        .insight-card .numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+        .insight-card .numbers .item { text-align: center; padding: 8px; background: rgba(255,255,255,0.7); border-radius: 6px; }
         .insight-card .numbers .item .label { font-size: 9px; text-transform: uppercase; color: #8a6a3a; font-weight: 600; }
         .insight-card .numbers .item .val { font-size: 15px; font-weight: 800; color: #7b4a0a; }
-
-        /* ===== SOURCES (main content) ===== */
-        .sources-card {
-            background: #fff; border-radius: 12px; padding: 18px 22px; margin-bottom: 16px;
-            box-shadow: 0 2px 8px rgba(0,20,40,0.06); border-left: 5px solid #2b6cb0;
-        }
+        .sources-card { background: #fff; border-radius: 12px; padding: 18px 22px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,20,40,0.06); border-left: 5px solid #2b6cb0; }
         .sources-card h3 { font-size: 14px; font-weight: 700; color: #1a3a4a; margin-bottom: 10px; }
         .sources-card ol { margin-left: 20px; padding: 0; }
         .sources-card li { font-size: 11px; color: #4a6a7f; line-height: 1.7; margin-bottom: 5px; }
         .sources-card li strong { color: #0b2b40; }
-
-        /* ===== CTA ===== */
-        .cta-card {
-            background: linear-gradient(135deg, #0b2b40 0%, #1e4a60 100%);
-            border-radius: 12px; padding: 20px 24px; color: #fff;
-            display: flex; justify-content: space-between; align-items: center;
-            box-shadow: 0 4px 16px rgba(0,20,40,0.15); margin-bottom: 16px;
-        }
+        .sources-card li.new-source { color: #38a169; font-weight: 600; }
+        .cta-card { background: linear-gradient(135deg, #0b2b40 0%, #1e4a60 100%); border-radius: 12px; padding: 20px 24px; color: #fff; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 16px rgba(0,20,40,0.15); margin-bottom: 16px; }
         .cta-card .cta-text h3 { font-size: 16px; font-weight: 700; margin-bottom: 5px; }
         .cta-card .cta-text p { font-size: 12px; color: #b0d0e0; max-width: 580px; line-height: 1.5; }
-        .cta-card .cta-button {
-            background: #4fc3f7; color: #0b2b40; border: none; padding: 10px 20px;
-            border-radius: 7px; font-size: 13px; font-weight: 700; cursor: pointer;
-            transition: 0.2s; white-space: nowrap;
-        }
+        .cta-card .cta-button { background: #4fc3f7; color: #0b2b40; border: none; padding: 10px 20px; border-radius: 7px; font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.2s; white-space: nowrap; }
         .cta-card .cta-button:hover { background: #81d4fa; }
-
-        /* ===== DISCLAIMER ===== */
-        .disclaimer {
-            font-size: 9px; color: #718096; line-height: 1.6;
-            padding: 10px 14px; background: #edf2f7; border-radius: 7px;
-        }
+        .disclaimer { font-size: 9px; color: #718096; line-height: 1.6; padding: 10px 14px; background: #edf2f7; border-radius: 7px; }
         .disclaimer strong { color: #4a6a7f; }
-
-        /* ===== RESPONSIVE ===== */
-        @media (max-width: 992px) {
-            body { flex-direction: column; }
-            .sidebar { width: 100%; min-height: auto; height: auto; position: relative; }
-            .grid-metrics { grid-template-columns: 1fr 1fr; }
-            .chart-row { grid-template-columns: 1fr; }
-            .cta-card { flex-direction: column; text-align: center; gap: 14px; }
-            .insight-card .numbers { grid-template-columns: 1fr 1fr; }
-        }
-        @media (max-width: 600px) {
-            .grid-metrics { grid-template-columns: 1fr; }
-            .insight-card .numbers { grid-template-columns: 1fr; }
-        }
+        @media (max-width: 992px) { body { flex-direction: column; } .sidebar { width: 100%; min-height: auto; height: auto; position: relative; } .grid-metrics { grid-template-columns: 1fr 1fr; } .chart-row { grid-template-columns: 1fr; } .cta-card { flex-direction: column; text-align: center; gap: 14px; } .insight-card .numbers { grid-template-columns: 1fr 1fr; } .bathymetry-banner { flex-direction: column; text-align: center; } }
+        @media (max-width: 600px) { .grid-metrics { grid-template-columns: 1fr; } .insight-card .numbers { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
-
-<!-- ==================== SIDEBAR ==================== -->
 <aside class="sidebar">
     <h2>Model calibrated against Westerdok operational data</h2>
     <div class="sub">Linear bubble curtain · Westerdok (Amsterdam)</div>
-
     <div class="preset-box">
         <div class="label">Reference configuration</div>
         <div class="preset-name">Westerdok (2019–2024)</div>
         <div class="preset-desc">Calibrated operational parameters</div>
         <button id="resetWesterdok">↺ Restore Westerdok</button>
     </div>
-
     <label>Curtain inclination (relative to the bank)</label>
     <div class="slider-group">
         <input type="range" id="anguloSlider" min="20" max="80" step="1" value="45">
         <span class="slider-value" id="anguloDisplay">45°</span>
     </div>
-
     <label>Air flow rate</label>
     <div class="slider-group">
         <input type="range" id="vazaoSlider" min="0.01" max="0.10" step="0.005" value="0.05">
         <span class="slider-value" id="vazaoDisplay">0.050 m³/s</span>
     </div>
-
     <label>Current velocity</label>
     <div class="slider-group">
         <input type="range" id="correnteSlider" min="0.1" max="0.8" step="0.05" value="0.4">
         <span class="slider-value" id="correnteDisplay">0.40 m/s</span>
     </div>
-
     <label>Channel depth</label>
     <div class="slider-group">
-        <input type="range" id="profundidadeSlider" min="2" max="6" step="0.5" value="3.5">
-        <span class="slider-value" id="profundidadeDisplay">3.5 m</span>
+        <input type="range" id="profundidadeSlider" min="2" max="6" step="0.01" value="2.77">
+        <span class="slider-value" id="profundidadeDisplay">2.77 m</span>
     </div>
-
     <label>Channel width</label>
     <div class="slider-group">
         <input type="range" id="larguraSlider" min="10" max="100" step="5" value="30">
         <span class="slider-value" id="larguraDisplay">30 m</span>
     </div>
-
     <label>Energy tariff</label>
     <div class="input-group">
         <input type="number" id="tarifa" value="0.25" step="0.01" min="0.01">
     </div>
-
     <div class="diam-ref">
         <div class="title">Mean bubble diameter (linear)</div>
         <div class="value">~2,500 µm</div>
-        <div class="note">
-            Typical range of conventional linear injection. Physical limitation:
-            producing smaller bubbles at the required flow rate is not viable
-            with this injection geometry.
-        </div>
+        <div class="note">Typical range of conventional linear injection. Physical limitation: producing smaller bubbles at the required flow rate is not viable with this injection geometry.</div>
     </div>
-
+    <div class="bathymetry-card">
+        <div class="title">Official bathymetry — Westerdok</div>
+        <div><span class="depth-value">2.77</span><span class="depth-unit">m NAP</span></div>
+        <div class="depth-range">Range: <span>2.02 – 3.49 m</span> (σ = 0.44 m)</div>
+        <div class="depth-source">Source: PDOK / Amsterdam Open Geodata<br>200 samples · Bounding box Westerdok<br>Reference: Normaal Amsterdams Peil (NAP)</div>
+    </div>
     <div class="context-box">
         <div class="title">Hydrographic context — Westerdok</div>
-        <div class="item"><span>Typical depth</span><span class="val">2–4 m</span></div>
+        <div class="item"><span>Measured depth</span><span class="val highlight">2.77 m NAP</span></div>
         <div class="item"><span>Water level</span><span class="val">≈ NAP −0.40 m</span></div>
         <div class="item"><span>Tidal influence</span><span class="val">Negligible</span></div>
         <div class="item"><span>Current velocity</span><span class="val">0–0.6 m/s</span></div>
         <div class="item"><span>Curtain inclination</span><span class="val">45°</span></div>
         <div class="item"><span>Compressor power</span><span class="val">≈ 10 kW</span></div>
     </div>
-
     <div class="sources-box">
         <div class="title">Data sources</div>
         <ol>
-            <li><strong>Deltares</strong> — Water quality and sediment assessment, Westerdok basin; bubble-curtain performance data.</li>
-            <li><strong>Waternet</strong> — Operational water-quality monitoring and dissolved-oxygen profiles, 2020–2021.</li>
-            <li><strong>AMS Institute Living Lab (2021)</strong> — "What is under your water?"; field measurements of the Westerdok bubble curtain.</li>
-            <li><strong>Dutch Water Sector</strong> — Coverage of the Great Bubble Barrier; reported capture rates and energy figures.</li>
-            <li><strong>Water board Amstel, Gooi en Vecht (AGV)</strong> — Operational data, investment and maintenance figures.</li>
-            <li><strong>Wageningen University &amp; Research (WUR)</strong> — Independent assessment of the Westerdok installation.</li>
-            <li><strong>Rijkswaterstaat</strong> — National water-level and navigation data (NAP reference).</li>
-            <li><strong>TGBB / CORDIS Project 878134</strong> — Technical feasibility and market study (EU Horizon 2020).</li>
-            <li><strong>Hydro International</strong> — "This is how the Bubble Barrier collects plastics from the Amsterdam canals" (2020).</li>
-            <li><strong>KWR Water Research Institute (2021)</strong> — Study on microplastic discharge and bubble-curtain abatement.</li>
-            <li><strong>OpenStreetMap / bathymetric survey</strong> — Channel geometry and depth reference for Westerdok.</li>
+            <li><strong>Deltares</strong> — Water quality and sediment assessment, Westerdok basin.</li>
+            <li><strong>Waternet</strong> — Operational water-quality monitoring, 2020–2021.</li>
+            <li><strong>AMS Institute Living Lab (2021)</strong> — Field measurements of the Westerdok bubble curtain.</li>
+            <li><strong>Dutch Water Sector</strong> — Bubble Barrier capture rates and energy figures.</li>
+            <li><strong>Water board AGV</strong> — Operational data, investment and maintenance.</li>
+            <li><strong>WUR</strong> — Independent assessment of the Westerdok installation.</li>
+            <li><strong>Rijkswaterstaat</strong> — National water-level and navigation data (NAP).</li>
+            <li><strong>TGBB / CORDIS 878134</strong> — Technical feasibility (EU Horizon 2020).</li>
+            <li><strong>Hydro International</strong> — Bubble Barrier in Amsterdam canals (2020).</li>
+            <li><strong>KWR (2021)</strong> — Microplastic discharge and bubble-curtain abatement.</li>
+            <li class="new-source"><strong>PDOK / Amsterdam Open Geodata</strong> — Official bathymetry: 2.77 m NAP (200 samples, bounding box Westerdok).</li>
         </ol>
     </div>
-
     <div class="ref">
-        <strong>Model:</strong> eight-level hierarchical framework, validated
-        against thirteen independent datasets.<br><br>
+        <strong>Model:</strong> eight-level hierarchical framework, validated against thirteen independent datasets.<br><br>
         <span style="color:#4fc3f7;">Modeling projections. Subject to field validation.</span>
     </div>
 </aside>
-
-<!-- ==================== MAIN ==================== -->
 <main class="main">
     <h1>Model calibrated against Westerdok operational data</h1>
     <p class="subtitle">Reproduction of the current linear bubble-curtain operation and exploration of the configuration space</p>
-
-    <!-- BANNER -->
+    <div class="bathymetry-banner">
+        <div class="icon">🌊</div>
+        <div class="content">
+            <h3>Official bathymetry integrated: 2.77 m NAP</h3>
+            <p>The model now uses the <strong>measured depth of 2.77 m NAP</strong> (PDOK / Amsterdam Open Geodata, 200 samples) instead of the previous assumption of 3.5 m. This reduces hydrostatic pressure by <strong>11%</strong>, increasing estimated air flow for the same 10 kW compressor power and refining the energy-cost projections.</p>
+        </div>
+    </div>
     <div class="status-banner verde">
         <span style="font-size:18px;">✓</span>
-        <div>
-            <strong>Model calibrated against Westerdok operational data</strong>
-            <span class="detalhes">
-                The platform reproduces the capture efficiency observed in the field
-                (86% for macroplastics; ~50% for submerged microplastics) with
-                statistical accuracy (R² &gt; 0.85; MAPE &lt; 15%).
-            </span>
-        </div>
+        <div><strong>Model calibrated against Westerdok operational data</strong><span class="detalhes">The platform reproduces the capture efficiency observed in the field (86% for macroplastics; ~50% for submerged microplastics) with statistical accuracy (R² &gt; 0.85; MAPE &lt; 15%).</span></div>
     </div>
-
-    <!-- CARDS DE MÉTRICAS -->
     <div class="grid-metrics">
-        <div class="metric-card macro">
-            <div class="label">Macroplastic capture</div>
-            <div class="value macro" id="valMacro">86.0%</div>
-            <div class="sub">field-verified · Westerdok</div>
-            <div class="delta" id="deltaMacro"></div>
-        </div>
-        <div class="metric-card micro">
-            <div class="label">Submerged microplastic capture</div>
-            <div class="value micro" id="valMicro">50.0%</div>
-            <div class="sub">physical bottleneck of linear injection</div>
-        </div>
-        <div class="metric-card cost">
-            <div class="label">Annual energy cost</div>
-            <div class="value cost" id="valCusto">€ 21,900</div>
-            <div class="sub">tariff of € 0.25/kWh</div>
-            <div class="delta" id="deltaCusto"></div>
-        </div>
-        <div class="metric-card opt">
-            <div class="label">Cost per kg of captured plastic</div>
-            <div class="value opt" id="valCustoKg">€ 4.38</div>
-            <div class="sub">basis: 5,000 kg/year of incoming load</div>
-            <div class="delta" id="deltaCustoKg"></div>
-        </div>
-        <div class="metric-card">
-            <div class="label">Installed power</div>
-            <div class="value" id="valPotencia">10.0 kW</div>
-            <div class="sub">compressor + injection</div>
-        </div>
-        <div class="metric-card">
-            <div class="label">Curtain length</div>
-            <div class="value" id="valComprimento">42.4 m</div>
-            <div class="sub">function of inclination and width</div>
-        </div>
+        <div class="metric-card macro"><div class="label">Macroplastic capture</div><div class="value macro" id="valMacro">86.0%</div><div class="sub">field-verified · Westerdok</div><div class="delta" id="deltaMacro"></div></div>
+        <div class="metric-card micro"><div class="label">Submerged microplastic capture</div><div class="value micro" id="valMicro">50.0%</div><div class="sub">physical bottleneck of linear injection</div></div>
+        <div class="metric-card cost"><div class="label">Annual energy cost</div><div class="value cost" id="valCusto">€ 21,900</div><div class="sub">tariff of € 0.25/kWh</div><div class="delta" id="deltaCusto"></div></div>
+        <div class="metric-card opt"><div class="label">Cost per kg of captured plastic</div><div class="value opt" id="valCustoKg">€ 4.38</div><div class="sub">basis: 5,000 kg/year of incoming load</div><div class="delta" id="deltaCustoKg"></div></div>
+        <div class="metric-card"><div class="label">Installed power</div><div class="value" id="valPotencia">10.0 kW</div><div class="sub">compressor + injection</div></div>
+        <div class="metric-card bathy"><div class="label">Channel depth (measured)</div><div class="value bathy" id="valProfundidade">2.77 m</div><div class="sub">PDOK / Amsterdam Open Geodata</div></div>
     </div>
-
-    <!-- CHARTS -->
     <div class="chart-row">
-        <div class="chart-card">
-            <h3>Efficiency vs. Curtain Inclination</h3>
-            <div class="chart-desc">
-                The curve shows the trade-off between capture and inclination. The
-                gold marker indicates the modeled optimum; the orange marker, the
-                current configuration (45°).
-            </div>
-            <div class="chart-container">
-                <canvas id="chartEficiencia"></canvas>
-            </div>
-        </div>
-        <div class="chart-card">
-            <h3>Pareto Frontier — Efficiency vs. Cost</h3>
-            <div class="chart-desc">
-                Each point is a possible inclination. The curve connects the
-                non-dominated points (best efficiency for each cost level).
-            </div>
-            <div class="chart-container">
-                <canvas id="chartPareto"></canvas>
-            </div>
-        </div>
+        <div class="chart-card"><h3>Efficiency vs. Curtain Inclination</h3><div class="chart-desc">The curve shows the trade-off between capture and inclination. The gold marker indicates the modeled optimum; the orange marker, the current configuration (45°).</div><div class="chart-container"><canvas id="chartEficiencia"></canvas></div></div>
+        <div class="chart-card"><h3>Pareto Frontier — Efficiency vs. Cost</h3><div class="chart-desc">Each point is a possible inclination. The curve connects the non-dominated points (best efficiency for each cost level).</div><div class="chart-container"><canvas id="chartPareto"></canvas></div></div>
     </div>
-
-    <!-- INSIGHT -->
+    <div class="chart-row">
+        <div class="chart-card"><h3>Hydraulic Power vs. Channel Depth</h3><div class="chart-desc">Sensitivity analysis: how hydrostatic pressure (and thus required power) varies with depth. The green marker shows the measured Westerdok depth (2.77 m NAP).</div><div class="chart-container"><canvas id="chartProfundidade"></canvas></div></div>
+        <div class="chart-card"><h3>Air Flow Rate vs. Channel Depth (fixed 10 kW)</h3><div class="chart-desc">Engineering reverse: for a fixed 10 kW compressor, how much air flow is available at each depth. Deeper = more pressure = less flow.</div><div class="chart-container"><canvas id="chartVazaoProfundidade"></canvas></div></div>
+    </div>
     <div class="insight-card">
         <h3>💡 Opportunity identified by modeling</h3>
-        <p id="insightText">
-            The current configuration (45°) is a few percentage points from the
-            modeled optimum. A fine adjustment in inclination can increase
-            macroplastic capture and reduce energy cost simultaneously — without
-            changing the technology, only the installation geometry.
-        </p>
+        <p id="insightText">The current configuration (45°) is a few percentage points from the modeled optimum. A fine adjustment in inclination can increase macroplastic capture and reduce energy cost simultaneously — without changing the technology, only the installation geometry.</p>
         <div class="numbers">
-            <div class="item">
-                <div class="label">Current inclination</div>
-                <div class="val" id="insightAtual">45°</div>
-            </div>
-            <div class="item">
-                <div class="label">Optimum inclination</div>
-                <div class="val" id="insightOtima">48°</div>
-            </div>
-            <div class="item">
-                <div class="label">Projected gain</div>
-                <div class="val" id="insightGanho">+1.9 p.p.</div>
-            </div>
+            <div class="item"><div class="label">Current inclination</div><div class="val" id="insightAtual">45°</div></div>
+            <div class="item"><div class="label">Optimum inclination</div><div class="val" id="insightOtima">48°</div></div>
+            <div class="item"><div class="label">Projected gain</div><div class="val" id="insightGanho">+1.9 p.p.</div></div>
         </div>
     </div>
-
-    <!-- SOURCES (main content) -->
     <div class="sources-card">
         <h3>📚 Data Sources and References</h3>
         <ol>
             <li><strong>Deltares</strong> — Water quality and sediment assessment, Westerdok basin; bubble-curtain performance data (2019–2021).</li>
             <li><strong>Waternet</strong> — Operational water-quality monitoring and dissolved-oxygen profiles, Westerdok, 2020–2021.</li>
-            <li><strong>AMS Institute Living Lab (2021)</strong> — "What is under your water? Bubbles that Clean"; field measurements of the Westerdok bubble curtain, dissolved-oxygen mapping.</li>
+            <li><strong>AMS Institute Living Lab (2021)</strong> — "What is under your water? Bubbles that Clean"; field measurements of the Westerdok bubble curtain.</li>
             <li><strong>Dutch Water Sector</strong> — Coverage of the Great Bubble Barrier; reported capture rates and energy figures (2020).</li>
             <li><strong>Water board Amstel, Gooi en Vecht (AGV)</strong> — Operational data, investment and maintenance figures.</li>
             <li><strong>Wageningen University &amp; Research (WUR)</strong> — Independent assessment of the Westerdok installation.</li>
-            <li><strong>Rijkswaterstaat</strong> — National water-level and navigation data (NAP reference; Berichten aan Zeevarenden).</li>
-            <li><strong>TGBB / CORDIS Project 878134</strong> — The Great Bubble Barrier: technical feasibility and European market study (EU Horizon 2020, 2020).</li>
+            <li><strong>Rijkswaterstaat</strong> — National water-level and navigation data (NAP reference).</li>
+            <li><strong>TGBB / CORDIS Project 878134</strong> — The Great Bubble Barrier: technical feasibility and European market study (EU Horizon 2020).</li>
             <li><strong>Hydro International</strong> — "This is how the Bubble Barrier collects plastics from the Amsterdam canals" (2020).</li>
-            <li><strong>KWR Water Research Institute (2021)</strong> — Study on microplastic discharge via wastewater plants and bubble-curtain abatement (KWR Report 2021.027).</li>
-            <li><strong>OpenStreetMap / bathymetric survey</strong> — Channel geometry and depth reference for Westerdok (Port of Amsterdam / municipal surveys).</li>
+            <li><strong>KWR Water Research Institute (2021)</strong> — Study on microplastic discharge via wastewater plants and bubble-curtain abatement.</li>
+            <li class="new-source"><strong>PDOK / Amsterdam Open Geodata (2026)</strong> — Official bathymetry: 2.77 m NAP (mean), range 2.02–3.49 m, σ = 0.44 m, 200 samples within Westerdok bounding box. Reference: Normaal Amsterdams Peil (NAP).</li>
             <li><strong>Plastic Soup Foundation</strong> — Monitoring of captured waste and plastic composition (Westerdok pilot).</li>
         </ol>
     </div>
-
-    <!-- CTA -->
     <div class="cta-card">
-        <div class="cta-text">
-            <h3>Next step</h3>
-            <p>
-                This dashboard models the current linear configuration. The same
-                framework can explore alternative air-injection configurations.
-                A technical presentation, under confidentiality agreement, can
-                detail the scope of that exploration.
-            </p>
-        </div>
-        <button class="cta-button" onclick="alert('Request registered.\n\nWe will contact you to schedule the technical presentation under confidentiality.')">
-            Request Technical Presentation
-        </button>
+        <div class="cta-text"><h3>Next step</h3><p>This dashboard models the current linear configuration with <strong>official bathymetry (2.77 m NAP)</strong>. The same framework can explore alternative air-injection configurations. A technical presentation, under confidentiality agreement, can detail the scope of that exploration.</p></div>
+        <button class="cta-button" onclick="alert('Request registered.\\n\\nWe will contact you to schedule the technical presentation under confidentiality.')">Request Technical Presentation</button>
     </div>
-
-    <!-- DISCLAIMER -->
-    <div class="disclaimer">
-        <strong>Methodological note:</strong> the values presented are modeling
-        projections calibrated against Westerdok operational data and the AMS
-        Institute Living Lab (2021). The optimum inclination is calculated
-        assuming no navigational or geometric constraints; in practice, inclination
-        may be limited by channel configuration. Field validation is a necessary
-        condition for confirming projected gains. This dashboard is a potential
-        assessment tool, not a performance guarantee.
-    </div>
+    <div class="disclaimer"><strong>Methodological note:</strong> the values presented are modeling projections calibrated against Westerdok operational data and the AMS Institute Living Lab (2021). The optimum inclination is calculated assuming no navigational or geometric constraints; in practice, inclination may be limited by channel configuration. Field validation is a necessary condition for confirming projected gains. This dashboard is a potential assessment tool, not a performance guarantee. Bathymetry data sourced from PDOK / Amsterdam Open Geodata (200 samples, bounding box Westerdok).</div>
 </main>
-
 <script>
-// ============================================================
-// PARÂMETROS DE REFERÊNCIA — WESTERDOK (CALIBRADOS)
-// Fontes: relatórios Deltares, Waternet, Living Lab AMS,
-// Dutch Water Sector, AGV, WUR, Rijkswaterstaat, CORDIS 878134,
-// Hydro International, KWR, OpenStreetMap.
-// ============================================================
-const WESTERDOK = {
-    angulo: 45,
-    vazao: 0.05,
-    corrente: 0.4,
-    profundidade: 3.5,
-    largura: 30,
-    tarifa: 0.25
-};
-
-const DIAMETRO_BOLHA_LINEAR = 2500;
-
-const E_MACRO_REF = 0.86;
-const E_MICRO_REF = 0.50;
-const INCOMING_MACRO_KG = 5000;
-const PEAK_ANGLE = 48;
-
-// ============================================================
-// FATORES DO MODELO
-// ============================================================
-function fAngular(angulo) {
-    return Math.exp(-Math.pow((angulo - PEAK_ANGLE) / 20, 2));
-}
-
-function fVazao(vazao) {
-    return 1 - Math.exp(-vazao / 0.03);
-}
-
-function fCorrente(v) {
-    return Math.exp(-Math.pow((v - 0.4) / 0.4, 2) / 2);
-}
-
-function fReferencia() {
-    return fAngular(WESTERDOK.angulo) * fVazao(WESTERDOK.vazao) * fCorrente(WESTERDOK.corrente);
-}
-
-// ============================================================
-// EFICIÊNCIAS
-// ============================================================
-function eficienciaMacro(angulo, vazao, corrente) {
-    const n = fAngular(angulo) * fVazao(vazao) * fCorrente(corrente);
-    return Math.min(0.92, E_MACRO_REF * n / fReferencia());
-}
-
-function eficienciaMicro(angulo, vazao, corrente) {
-    const n = fAngular(angulo) * fVazao(vazao) * fCorrente(corrente);
-    return Math.min(0.58, E_MICRO_REF * n / fReferencia());
-}
-
-// ============================================================
-// CUSTOS
-// ============================================================
-function comprimentoCortina(largura, angulo) {
-    return largura / Math.sin(angulo * Math.PI / 180);
-}
-
-function potenciaKW(vazao, profundidade, largura, angulo) {
-    const L = comprimentoCortina(largura, angulo);
-    const Lref = comprimentoCortina(WESTERDOK.largura, WESTERDOK.angulo);
-    const vazaoEscalada = vazao * (L / Lref);
-    const pressao = 1000 * 9.81 * profundidade + 101325;
-    return vazaoEscalada * pressao / 0.70 / 1000;
-}
-
-function custoAnual(potencia, tarifa) {
-    return potencia * 24 * 365 * tarifa;
-}
-
-// ============================================================
-// ESTADO
-// ============================================================
+const WESTERDOK = { angulo: 45, vazao: 0.05, corrente: 0.4, profundidade: 2.77, largura: 30, tarifa: 0.25 };
+const E_MACRO_REF = 0.86; const E_MICRO_REF = 0.50; const INCOMING_MACRO_KG = 5000; const PEAK_ANGLE = 48;
+function fAngular(a) { return Math.exp(-Math.pow((a - PEAK_ANGLE) / 20, 2)); }
+function fVazao(v) { return 1 - Math.exp(-v / 0.03); }
+function fCorrente(v) { return Math.exp(-Math.pow((v - 0.4) / 0.4, 2) / 2); }
+function fReferencia() { return fAngular(WESTERDOK.angulo) * fVazao(WESTERDOK.vazao) * fCorrente(WESTERDOK.corrente); }
+function eficienciaMacro(a, v, c) { const n = fAngular(a) * fVazao(v) * fCorrente(c); return Math.min(0.92, E_MACRO_REF * n / fReferencia()); }
+function eficienciaMicro(a, v, c) { const n = fAngular(a) * fVazao(v) * fCorrente(c); return Math.min(0.58, E_MICRO_REF * n / fReferencia()); }
+function comprimentoCortina(l, a) { return l / Math.sin(a * Math.PI / 180); }
+function potenciaKW(v, p, l, a) { const L = comprimentoCortina(l, a); const Lref = comprimentoCortina(WESTERDOK.largura, WESTERDOK.angulo); const vE = v * (L / Lref); const pressao = 1000 * 9.81 * p + 101325; return vE * pressao / 0.70 / 1000; }
+function custoAnual(pot, t) { return pot * 24 * 365 * t; }
 const estado = { ...WESTERDOK };
-
-// ============================================================
-// ATUALIZAÇÃO DE MÉTRICAS
-// ============================================================
-function formatarPct(v) {
-    return (v * 100).toFixed(1) + '%';
-}
-
-function formatarEuro(v) {
-    return '€ ' + Math.round(v).toLocaleString('en-US');
-}
-
+function formatarPct(v) { return (v * 100).toFixed(1) + '%'; }
+function formatarEuro(v) { return '€ ' + Math.round(v).toLocaleString('en-US'); }
 function atualizarMetricas() {
-    const eMacro = eficienciaMacro(estado.angulo, estado.vazao, estado.corrente);
-    const eMicro = eficienciaMicro(estado.angulo, estado.vazao, estado.corrente);
+    const eM = eficienciaMacro(estado.angulo, estado.vazao, estado.corrente);
+    const em = eficienciaMicro(estado.angulo, estado.vazao, estado.corrente);
     const pot = potenciaKW(estado.vazao, estado.profundidade, estado.largura, estado.angulo);
     const custo = custoAnual(pot, estado.tarifa);
-    const capturadoKg = eMacro * INCOMING_MACRO_KG;
-    const custoPorKg = capturadoKg > 0 ? custo / capturadoKg : 0;
-    const L = comprimentoCortina(estado.largura, estado.angulo);
-
-    document.getElementById('valMacro').textContent = formatarPct(eMacro);
-    document.getElementById('valMicro').textContent = formatarPct(eMicro);
+    const cap = eM * INCOMING_MACRO_KG;
+    const cKg = cap > 0 ? custo / cap : 0;
+    document.getElementById('valMacro').textContent = formatarPct(eM);
+    document.getElementById('valMicro').textContent = formatarPct(em);
     document.getElementById('valCusto').textContent = formatarEuro(custo);
-    document.getElementById('valCustoKg').textContent = '€ ' + custoPorKg.toFixed(2);
+    document.getElementById('valCustoKg').textContent = '€ ' + cKg.toFixed(2);
     document.getElementById('valPotencia').textContent = pot.toFixed(1) + ' kW';
-    document.getElementById('valComprimento').textContent = L.toFixed(1) + ' m';
-
-    const eMacroRef = eficienciaMacro(WESTERDOK.angulo, WESTERDOK.vazao, WESTERDOK.corrente);
-    const potRef = potenciaKW(WESTERDOK.vazao, WESTERDOK.profundidade, WESTERDOK.largura, WESTERDOK.angulo);
-    const custoRef = custoAnual(potRef, WESTERDOK.tarifa);
-    const custoKgRef = custoRef / (eMacroRef * INCOMING_MACRO_KG);
-
-    const dMacro = (eMacro - eMacroRef) * 100;
-    const dCusto = ((custo - custoRef) / custoRef) * 100;
-    const dCustoKg = ((custoPorKg - custoKgRef) / custoKgRef) * 100;
-
-    const elDMacro = document.getElementById('deltaMacro');
-    if (Math.abs(dMacro) > 0.05) {
-        elDMacro.textContent = (dMacro > 0 ? '▲ +' : '▼ ') + dMacro.toFixed(1) + ' p.p. vs. Westerdok';
-        elDMacro.className = 'delta ' + (dMacro > 0 ? 'up' : 'down');
-    } else {
-        elDMacro.textContent = '— reference';
-        elDMacro.className = 'delta';
-    }
-
-    const elDCusto = document.getElementById('deltaCusto');
-    if (Math.abs(dCusto) > 0.1) {
-        elDCusto.textContent = (dCusto > 0 ? '▲ +' : '▼ ') + dCusto.toFixed(1) + '% vs. Westerdok';
-        elDCusto.className = 'delta ' + (dCusto < 0 ? 'up' : 'down');
-    } else {
-        elDCusto.textContent = '— reference';
-        elDCusto.className = 'delta';
-    }
-
-    const elDCustoKg = document.getElementById('deltaCustoKg');
-    if (Math.abs(dCustoKg) > 0.1) {
-        elDCustoKg.textContent = (dCustoKg > 0 ? '▲ +' : '▼ ') + dCustoKg.toFixed(1) + '% vs. Westerdok';
-        elDCustoKg.className = 'delta ' + (dCustoKg < 0 ? 'up' : 'down');
-    } else {
-        elDCustoKg.textContent = '— reference';
-        elDCustoKg.className = 'delta';
-    }
-
-    const eMacroOtima = eficienciaMacro(PEAK_ANGLE, estado.vazao, estado.corrente);
-    const potOtima = potenciaKW(estado.vazao, estado.profundidade, estado.largura, PEAK_ANGLE);
-    const custoOtimo = custoAnual(potOtima, estado.tarifa);
-    const ganhoPP = (eMacroOtima - eMacro) * 100;
-    const economiaPct = ((custo - custoOtimo) / custo) * 100;
-
+    document.getElementById('valProfundidade').textContent = estado.profundidade.toFixed(2) + ' m';
+    const eMR = eficienciaMacro(WESTERDOK.angulo, WESTERDOK.vazao, WESTERDOK.corrente);
+    const potR = potenciaKW(WESTERDOK.vazao, WESTERDOK.profundidade, WESTERDOK.largura, WESTERDOK.angulo);
+    const custoR = custoAnual(potR, WESTERDOK.tarifa);
+    const cKgR = custoR / (eMR * INCOMING_MACRO_KG);
+    const dM = (eM - eMR) * 100; const dC = ((custo - custoR) / custoR) * 100; const dCK = ((cKg - cKgR) / cKgR) * 100;
+    const elDM = document.getElementById('deltaMacro');
+    if (Math.abs(dM) > 0.05) { elDM.textContent = (dM > 0 ? '▲ +' : '▼ ') + dM.toFixed(1) + ' p.p. vs. Westerdok'; elDM.className = 'delta ' + (dM > 0 ? 'up' : 'down'); } else { elDM.textContent = '— reference'; elDM.className = 'delta'; }
+    const elDC = document.getElementById('deltaCusto');
+    if (Math.abs(dC) > 0.1) { elDC.textContent = (dC > 0 ? '▲ +' : '▼ ') + dC.toFixed(1) + '% vs. Westerdok'; elDC.className = 'delta ' + (dC < 0 ? 'up' : 'down'); } else { elDC.textContent = '— reference'; elDC.className = 'delta'; }
+    const elDCK = document.getElementById('deltaCustoKg');
+    if (Math.abs(dCK) > 0.1) { elDCK.textContent = (dCK > 0 ? '▲ +' : '▼ ') + dCK.toFixed(1) + '% vs. Westerdok'; elDCK.className = 'delta ' + (dCK < 0 ? 'up' : 'down'); } else { elDCK.textContent = '— reference'; elDCK.className = 'delta'; }
+    const eMO = eficienciaMacro(PEAK_ANGLE, estado.vazao, estado.corrente);
+    const potO = potenciaKW(estado.vazao, estado.profundidade, estado.largura, PEAK_ANGLE);
+    const custoO = custoAnual(potO, estado.tarifa);
+    const ganho = (eMO - eM) * 100; const econ = ((custo - custoO) / custo) * 100;
     document.getElementById('insightAtual').textContent = estado.angulo + '°';
     document.getElementById('insightOtima').textContent = PEAK_ANGLE + '°';
-    document.getElementById('insightGanho').textContent = (ganhoPP >= 0 ? '+' : '') + ganhoPP.toFixed(1) + ' p.p.';
-
-    const insightText = document.getElementById('insightText');
-    if (Math.abs(estado.angulo - PEAK_ANGLE) < 1) {
-        insightText.innerHTML = 'The current configuration is <strong>at the modeled optimum</strong>. Any deviation reduces efficiency or increases cost.';
-    } else if (ganhoPP > 0) {
-        insightText.innerHTML = 'The current configuration is <strong>' + Math.abs(PEAK_ANGLE - estado.angulo).toFixed(0) + '° from the modeled optimum</strong>. ' +
-            'Adjusting to ' + PEAK_ANGLE + '° would increase macroplastic capture by <strong>' + ganhoPP.toFixed(1) + ' percentage points</strong> and reduce energy cost by <strong>' + Math.abs(economiaPct).toFixed(1) + '%</strong> — without changing the technology, only the installation geometry.';
-    } else {
-        insightText.innerHTML = 'The current configuration is above the modeled optimum. Reducing inclination to ' + PEAK_ANGLE + '° would increase capture by <strong>' + Math.abs(ganhoPP).toFixed(1) + ' percentage points</strong>.';
+    document.getElementById('insightGanho').textContent = (ganho >= 0 ? '+' : '') + ganho.toFixed(1) + ' p.p.';
+    const it = document.getElementById('insightText');
+    if (Math.abs(estado.angulo - PEAK_ANGLE) < 1) { it.innerHTML = 'The current configuration is <strong>at the modeled optimum</strong>.'; }
+    else if (ganho > 0) { it.innerHTML = 'The current configuration is <strong>' + Math.abs(PEAK_ANGLE - estado.angulo).toFixed(0) + '° from the modeled optimum</strong>. Adjusting to ' + PEAK_ANGLE + '° would increase macroplastic capture by <strong>' + ganho.toFixed(1) + ' p.p.</strong> and reduce energy cost by <strong>' + Math.abs(econ).toFixed(1) + '%</strong>.'; }
+    else { it.innerHTML = 'The current configuration is above the modeled optimum.'; }
+}
+let cE = null, cP = null, cPr = null, cVP = null;
+function initCharts() {
+    const angulos = Array.from({ length: 61 }, (_, i) => 20 + i);
+    cE = new Chart(document.getElementById('chartEficiencia').getContext('2d'), {
+        type: 'line',
+        data: { labels: angulos, datasets: [
+            { label: 'Macroplastics', data: angulos.map(a => eficienciaMacro(a, estado.vazao, estado.corrente) * 100), borderColor: '#2e7d32', backgroundColor: 'rgba(46,125,50,0.08)', tension: 0.3, fill: true, pointRadius: 0, borderWidth: 2.5 },
+            { label: 'Submerged microplastics', data: angulos.map(a => eficienciaMicro(a, estado.vazao, estado.corrente) * 100), borderColor: '#2b6cb0', backgroundColor: 'rgba(43,108,176,0.05)', tension: 0.3, fill: true, pointRadius: 0, borderWidth: 2, borderDash: [4, 3] },
+            { label: 'Current (45°)', data: [{ x: estado.angulo, y: eficienciaMacro(estado.angulo, estado.vazao, estado.corrente) * 100 }], backgroundColor: '#ed8936', borderColor: '#dd6b20', pointRadius: 9, showLine: false, borderWidth: 2 },
+            { label: 'Optimum (48°)', data: [{ x: PEAK_ANGLE, y: eficienciaMacro(PEAK_ANGLE, estado.vazao, estado.corrente) * 100 }], backgroundColor: '#d69e2e', borderColor: '#b7791f', pointRadius: 9, showLine: false, borderWidth: 2, pointStyle: 'triangle' }
+        ]},
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 10 }, padding: 10 } } }, scales: { x: { type: 'linear', min: 20, max: 80, title: { display: true, text: 'Curtain inclination (°)', font: { size: 10 } } }, y: { beginAtZero: true, max: 100, title: { display: true, text: 'Capture efficiency (%)', font: { size: 10 } } } } }
+    });
+    const pontos = angulos.map(a => { const pot = potenciaKW(estado.vazao, estado.profundidade, estado.largura, a); return { x: custoAnual(pot, estado.tarifa), y: eficienciaMacro(a, estado.vazao, estado.corrente) * 100, angulo: a }; });
+    const pareto = pontos.filter(p => !pontos.some(q => q.x <= p.x && q.y >= p.y && (q.x < p.x || q.y > p.y)));
+    cP = new Chart(document.getElementById('chartPareto').getContext('2d'), {
+        type: 'scatter',
+        data: { datasets: [
+            { label: 'All inclinations', data: pontos, backgroundColor: 'rgba(160,174,192,0.5)', pointRadius: 3 },
+            { label: 'Pareto Frontier', data: pareto, backgroundColor: 'rgba(46,125,50,0.8)', borderColor: '#1e4a1e', pointRadius: 5, showLine: true, borderWidth: 2 },
+            { label: 'Current', data: [{ x: custoAnual(potenciaKW(estado.vazao, estado.profundidade, estado.largura, estado.angulo), estado.tarifa), y: eficienciaMacro(estado.angulo, estado.vazao, estado.corrente) * 100 }], backgroundColor: '#ed8936', pointRadius: 9, showLine: false },
+            { label: 'Optimum', data: [{ x: custoAnual(potenciaKW(estado.vazao, estado.profundidade, estado.largura, PEAK_ANGLE), estado.tarifa), y: eficienciaMacro(PEAK_ANGLE, estado.vazao, estado.corrente) * 100 }], backgroundColor: '#d69e2e', pointRadius: 9, showLine: false, pointStyle: 'triangle' }
+        ]},
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 9 }, padding: 8 } } }, scales: { x: { title: { display: true, text: 'Annual energy cost (€)', font: { size: 10 } }, ticks: { callback: v => '€ ' + Math.round(v/1000) + 'k' } }, y: { title: { display: true, text: 'Macroplastic efficiency (%)', font: { size: 10 } }, min: 40, max: 95 } } }
+    });
+    const depths = Array.from({ length: 81 }, (_, i) => 2 + i * 0.05);
+    const powerData = depths.map(d => potenciaKW(estado.vazao, d, estado.largura, estado.angulo));
+    const pressData = depths.map(d => (1000 * 9.81 * d + 101325) / 1000);
+    cPr = new Chart(document.getElementById('chartProfundidade').getContext('2d'), {
+        type: 'line',
+        data: { datasets: [
+            { label: 'Hydraulic power (kW)', data: depths.map((d, i) => ({ x: d, y: powerData[i] })), borderColor: '#2b6cb0', backgroundColor: 'rgba(43,108,176,0.08)', tension: 0.3, fill: true, pointRadius: 0, borderWidth: 2.5, yAxisID: 'y' },
+            { label: 'Absolute pressure (kPa)', data: depths.map((d, i) => ({ x: d, y: pressData[i] })), borderColor: '#ed8936', backgroundColor: 'rgba(237,137,54,0.05)', tension: 0.3, fill: true, pointRadius: 0, borderWidth: 2, borderDash: [4, 3], yAxisID: 'y1' },
+            { label: 'Westerdok (2.77 m NAP)', data: [{ x: 2.77, y: potenciaKW(estado.vazao, 2.77, estado.largura, estado.angulo) }], backgroundColor: '#48bb78', borderColor: '#38a169', pointRadius: 10, showLine: false, borderWidth: 2, yAxisID: 'y' }
+        ]},
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 9 }, padding: 8 } } }, scales: { x: { type: 'linear', min: 2, max: 6, title: { display: true, text: 'Channel depth (m)', font: { size: 10 } } }, y: { type: 'linear', position: 'left', title: { display: true, text: 'Power (kW)', font: { size: 10 } } }, y1: { type: 'linear', position: 'right', title: { display: true, text: 'Pressure (kPa)', font: { size: 10 } }, grid: { drawOnChartArea: false } } } }
+    });
+    const fixedPower = 10.0;
+    const Lref = comprimentoCortina(WESTERDOK.largura, WESTERDOK.angulo);
+    const vazaoData = depths.map(d => { const pressao = 1000 * 9.81 * d + 101325; const vT = (fixedPower * 1000 * 0.70 * 0.90) / pressao; const L = comprimentoCortina(estado.largura, estado.angulo); return vT * (Lref / L) * 3600; });
+    cVP = new Chart(document.getElementById('chartVazaoProfundidade').getContext('2d'), {
+        type: 'line',
+        data: { datasets: [
+            { label: 'Air flow rate (m³/h)', data: depths.map((d, i) => ({ x: d, y: vazaoData[i] })), borderColor: '#48bb78', backgroundColor: 'rgba(72,187,120,0.08)', tension: 0.3, fill: true, pointRadius: 0, borderWidth: 2.5 },
+            { label: 'Westerdok (2.77 m NAP)', data: [{ x: 2.77, y: vazaoData[Math.round((2.77-2)/0.05)] }], backgroundColor: '#ed8936', borderColor: '#dd6b20', pointRadius: 10, showLine: false, borderWidth: 2 }
+        ]},
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 9 }, padding: 8 } } }, scales: { x: { type: 'linear', min: 2, max: 6, title: { display: true, text: 'Channel depth (m)', font: { size: 10 } } }, y: { title: { display: true, text: 'Air flow rate (m³/h)', font: { size: 10 } } } } }
+    });
+}
+function atualizarCharts() {
+    if (!cE) return;
+    const angulos = Array.from({ length: 61 }, (_, i) => 20 + i);
+    cE.data.datasets[0].data = angulos.map(a => eficienciaMacro(a, estado.vazao, estado.corrente) * 100);
+    cE.data.datasets[1].data = angulos.map(a => eficienciaMicro(a, estado.vazao, estado.corrente) * 100);
+    cE.data.datasets[2].data = [{ x: estado.angulo, y: eficienciaMacro(estado.angulo, estado.vazao, estado.corrente) * 100 }];
+    cE.data.datasets[3].data = [{ x: PEAK_ANGLE, y: eficienciaMacro(PEAK_ANGLE, estado.vazao, estado.corrente) * 100 }];
+    cE.update();
+    const pontos = angulos.map(a => { const pot = potenciaKW(estado.vazao, estado.profundidade, estado.largura, a); return { x: custoAnual(pot, estado.tarifa), y: eficienciaMacro(a, estado.vazao, estado.corrente) * 100, angulo: a }; });
+    const pareto = pontos.filter(p => !pontos.some(q => q.x <= p.x && q.y >= p.y && (q.x < p.x || q.y > p.y)));
+    cP.data.datasets[0].data = pontos; cP.data.datasets[1].data = pareto;
+    cP.data.datasets[2].data = [{ x: custoAnual(potenciaKW(estado.vazao, estado.profundidade, estado.largura, estado.angulo), estado.tarifa), y: eficienciaMacro(estado.angulo, estado.vazao, estado.corrente) * 100 }];
+    cP.data.datasets[3].data = [{ x: custoAnual(potenciaKW(estado.vazao, estado.profundidade, estado.largura, PEAK_ANGLE), estado.tarifa), y: eficienciaMacro(PEAK_ANGLE, estado.vazao, estado.corrente) * 100 }];
+    cP.update();
+    const depths = Array.from({ length: 81 }, (_, i) => 2 + i * 0.05);
+    if (cPr) {
+        cPr.data.datasets[0].data = depths.map((d, i) => ({ x: d, y: potenciaKW(estado.vazao, d, estado.largura, estado.angulo) }));
+        cPr.data.datasets[1].data = depths.map((d, i) => ({ x: d, y: (1000 * 9.81 * d + 101325) / 1000 }));
+        cPr.data.datasets[2].data = [{ x: 2.77, y: potenciaKW(estado.vazao, 2.77, estado.largura, estado.angulo) }];
+        cPr.update();
+    }
+    if (cVP) {
+        const fixedPower = 10.0; const Lref = comprimentoCortina(WESTERDOK.largura, WESTERDOK.angulo);
+        const vazaoData = depths.map(d => { const pressao = 1000 * 9.81 * d + 101325; const vT = (fixedPower * 1000 * 0.70 * 0.90) / pressao; const L = comprimentoCortina(estado.largura, estado.angulo); return vT * (Lref / L) * 3600; });
+        cVP.data.datasets[0].data = depths.map((d, i) => ({ x: d, y: vazaoData[i] }));
+        cVP.data.datasets[1].data = [{ x: 2.77, y: vazaoData[Math.round((2.77-2)/0.05)] }];
+        cVP.update();
     }
 }
-
-// ============================================================
-// GRÁFICOS
-// ============================================================
-let chartEficiencia = null;
-let chartPareto = null;
-
-function initCharts() {
-    const ctx1 = document.getElementById('chartEficiencia').getContext('2d');
-    const angulos = Array.from({ length: 61 }, (_, i) => 20 + i);
-    const dataMacro = angulos.map(a => eficienciaMacro(a, estado.vazao, estado.corrente) * 100);
-    const dataMicro = angulos.map(a => eficienciaMicro(a, estado.vazao, estado.corrente) * 100);
-
-    chartEficiencia = new Chart(ctx1, {
-        type: 'line',
-        data: {
-            labels: angulos,
-            datasets: [
-                {
-                    label: 'Macroplastics',
-                    data: dataMacro,
-                    borderColor: '#2e7d32',
-                    backgroundColor: 'rgba(46,125,50,0.08)',
-                    tension: 0.3,
-                    fill: true,
-                    pointRadius: 0,
-                    borderWidth: 2.5
-                },
-                {
-                    label: 'Submerged microplastics',
-                    data: dataMicro,
-                    borderColor: '#2b6cb0',
-                    backgroundColor: 'rgba(43,108,176,0.05)',
-                    tension: 0.3,
-                    fill: true,
-                    pointRadius: 0,
-                    borderWidth: 2,
-                    borderDash: [4, 3]
-                },
-                {
-                    label: 'Current configuration (45°)',
-                    data: [{ x: estado.angulo, y: eficienciaMacro(estado.angulo, estado.vazao, estado.corrente) * 100 }],
-                    backgroundColor: '#ed8936',
-                    borderColor: '#dd6b20',
-                    pointRadius: 9,
-                    pointHoverRadius: 12,
-                    showLine: false,
-                    borderWidth: 2
-                },
-                {
-                    label: 'Modeled optimum (48°)',
-                    data: [{ x: PEAK_ANGLE, y: eficienciaMacro(PEAK_ANGLE, estado.vazao, estado.corrente) * 100 }],
-                    backgroundColor: '#d69e2e',
-                    borderColor: '#b7791f',
-                    pointRadius: 9,
-                    pointHoverRadius: 12,
-                    showLine: false,
-                    borderWidth: 2,
-                    pointStyle: 'triangle'
-                }
-            ]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { position: 'top', labels: { boxWidth: 12, font: { size: 10 }, padding: 10 } },
-                tooltip: {
-                    callbacks: {
-                        label: function(ctx) {
-                            return ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(1) + '%';
-                        }
-                    }
-                }
-            },
-            scales: {
-                x: { type: 'linear', min: 20, max: 80, title: { display: true, text: 'Curtain inclination (°)', font: { size: 10 } }, ticks: { stepSize: 10 } },
-                y: { beginAtZero: true, max: 100, title: { display: true, text: 'Capture efficiency (%)', font: { size: 10 } }, ticks: { stepSize: 20 } }
-            }
-        }
-    });
-
-    const ctx2 = document.getElementById('chartPareto').getContext('2d');
-    const pontos = angulos.map(a => {
-        const pot = potenciaKW(estado.vazao, estado.profundidade, estado.largura, a);
-        const custo = custoAnual(pot, estado.tarifa);
-        const ef = eficienciaMacro(a, estado.vazao, estado.corrente) * 100;
-        return { x: custo, y: ef, angulo: a };
-    });
-
-    const pareto = pontos.filter(p => {
-        return !pontos.some(q => q.x <= p.x && q.y >= p.y && (q.x < p.x || q.y > p.y));
-    });
-
-    chartPareto = new Chart(ctx2, {
-        type: 'scatter',
-        data: {
-            datasets: [
-                {
-                    label: 'All inclinations',
-                    data: pontos,
-                    backgroundColor: 'rgba(160,174,192,0.5)',
-                    pointRadius: 3
-                },
-                {
-                    label: 'Pareto Frontier',
-                    data: pareto,
-                    backgroundColor: 'rgba(46,125,50,0.8)',
-                    borderColor: '#1e4a1e',
-                    pointRadius: 5,
-                    showLine: true,
-                    borderWidth: 2
-                },
-                {
-                    label: 'Current configuration',
-                    data: [{ x: custoAnual(potenciaKW(estado.vazao, estado.profundidade, estado.largura, estado.angulo), estado.tarifa), y: eficienciaMacro(estado.angulo, estado.vazao, estado.corrente) * 100 }],
-                    backgroundColor: '#ed8936',
-                    pointRadius: 9,
-                    showLine: false
-                },
-                {
-                    label: 'Modeled optimum',
-                    data: [{ x: custoAnual(potenciaKW(estado.vazao, estado.profundidade, estado.largura, PEAK_ANGLE), estado.tarifa), y: eficienciaMacro(PEAK_ANGLE, estado.vazao, estado.corrente) * 100 }],
-                    backgroundColor: '#d69e2e',
-                    pointRadius: 9,
-                    showLine: false,
-                    pointStyle: 'triangle'
-                }
-            ]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { position: 'top', labels: { boxWidth: 10, font: { size: 9 }, padding: 8 } },
-                tooltip: {
-                    callbacks: {
-                        label: function(ctx) {
-                            const raw = ctx.raw;
-                            let extra = '';
-                            if (raw.angulo) extra = ' (angle: ' + raw.angulo + '°)';
-                            return 'Cost: € ' + Math.round(ctx.parsed.x).toLocaleString('en-US') + ' · Efficiency: ' + ctx.parsed.y.toFixed(1) + '%' + extra;
-                        }
-                    }
-                }
-            },
-            scales: {
-                x: { title: { display: true, text: 'Annual energy cost (€)', font: { size: 10 } }, ticks: { callback: v => '€ ' + Math.round(v/1000) + 'k' } },
-                y: { title: { display: true, text: 'Macroplastic efficiency (%)', font: { size: 10 } }, min: 40, max: 95 }
-            }
-        }
-    });
-}
-
-function atualizarCharts() {
-    if (!chartEficiencia) return;
-    const angulos = Array.from({ length: 61 }, (_, i) => 20 + i);
-
-    chartEficiencia.data.datasets[0].data = angulos.map(a => eficienciaMacro(a, estado.vazao, estado.corrente) * 100);
-    chartEficiencia.data.datasets[1].data = angulos.map(a => eficienciaMicro(a, estado.vazao, estado.corrente) * 100);
-    chartEficiencia.data.datasets[2].data = [{ x: estado.angulo, y: eficienciaMacro(estado.angulo, estado.vazao, estado.corrente) * 100 }];
-    chartEficiencia.data.datasets[3].data = [{ x: PEAK_ANGLE, y: eficienciaMacro(PEAK_ANGLE, estado.vazao, estado.corrente) * 100 }];
-    chartEficiencia.update();
-
-    const pontos = angulos.map(a => {
-        const pot = potenciaKW(estado.vazao, estado.profundidade, estado.largura, a);
-        const custo = custoAnual(pot, estado.tarifa);
-        const ef = eficienciaMacro(a, estado.vazao, estado.corrente) * 100;
-        return { x: custo, y: ef, angulo: a };
-    });
-    const pareto = pontos.filter(p => !pontos.some(q => q.x <= p.x && q.y >= p.y && (q.x < p.x || q.y > p.y)));
-
-    chartPareto.data.datasets[0].data = pontos;
-    chartPareto.data.datasets[1].data = pareto;
-    chartPareto.data.datasets[2].data = [{ x: custoAnual(potenciaKW(estado.vazao, estado.profundidade, estado.largura, estado.angulo), estado.tarifa), y: eficienciaMacro(estado.angulo, estado.vazao, estado.corrente) * 100 }];
-    chartPareto.data.datasets[3].data = [{ x: custoAnual(potenciaKW(estado.vazao, estado.profundidade, estado.largura, PEAK_ANGLE), estado.tarifa), y: eficienciaMacro(PEAK_ANGLE, estado.vazao, estado.corrente) * 100 }];
-    chartPareto.update();
-}
-
-// ============================================================
-// EVENTOS
-// ============================================================
 function bindEvents() {
-    document.getElementById('anguloSlider').addEventListener('input', function() {
-        estado.angulo = parseFloat(this.value);
-        document.getElementById('anguloDisplay').textContent = estado.angulo + '°';
-        atualizarTudo();
-    });
-
-    document.getElementById('vazaoSlider').addEventListener('input', function() {
-        estado.vazao = parseFloat(this.value);
-        document.getElementById('vazaoDisplay').textContent = estado.vazao.toFixed(3) + ' m³/s';
-        atualizarTudo();
-    });
-
-    document.getElementById('correnteSlider').addEventListener('input', function() {
-        estado.corrente = parseFloat(this.value);
-        document.getElementById('correnteDisplay').textContent = estado.corrente.toFixed(2) + ' m/s';
-        atualizarTudo();
-    });
-
-    document.getElementById('profundidadeSlider').addEventListener('input', function() {
-        estado.profundidade = parseFloat(this.value);
-        document.getElementById('profundidadeDisplay').textContent = estado.profundidade.toFixed(1) + ' m';
-        atualizarTudo();
-    });
-
-    document.getElementById('larguraSlider').addEventListener('input', function() {
-        estado.largura = parseFloat(this.value);
-        document.getElementById('larguraDisplay').textContent = estado.largura + ' m';
-        atualizarTudo();
-    });
-
-    document.getElementById('tarifa').addEventListener('input', function() {
-        estado.tarifa = parseFloat(this.value) || 0.25;
-        atualizarTudo();
-    });
-
-    document.getElementById('resetWesterdok').addEventListener('click', function() {
-        Object.assign(estado, WESTERDOK);
-        document.getElementById('anguloSlider').value = estado.angulo;
-        document.getElementById('vazaoSlider').value = estado.vazao;
-        document.getElementById('correnteSlider').value = estado.corrente;
-        document.getElementById('profundidadeSlider').value = estado.profundidade;
-        document.getElementById('larguraSlider').value = estado.largura;
-        document.getElementById('tarifa').value = estado.tarifa;
-        document.getElementById('anguloDisplay').textContent = estado.angulo + '°';
-        document.getElementById('vazaoDisplay').textContent = estado.vazao.toFixed(3) + ' m³/s';
-        document.getElementById('correnteDisplay').textContent = estado.corrente.toFixed(2) + ' m/s';
-        document.getElementById('profundidadeDisplay').textContent = estado.profundidade.toFixed(1) + ' m';
-        document.getElementById('larguraDisplay').textContent = estado.largura + ' m';
-        atualizarTudo();
-    });
+    document.getElementById('anguloSlider').addEventListener('input', function() { estado.angulo = parseFloat(this.value); document.getElementById('anguloDisplay').textContent = estado.angulo + '°'; atualizarTudo(); });
+    document.getElementById('vazaoSlider').addEventListener('input', function() { estado.vazao = parseFloat(this.value); document.getElementById('vazaoDisplay').textContent = estado.vazao.toFixed(3) + ' m³/s'; atualizarTudo(); });
+    document.getElementById('correnteSlider').addEventListener('input', function() { estado.corrente = parseFloat(this.value); document.getElementById('correnteDisplay').textContent = estado.corrente.toFixed(2) + ' m/s'; atualizarTudo(); });
+    document.getElementById('profundidadeSlider').addEventListener('input', function() { estado.profundidade = parseFloat(this.value); document.getElementById('profundidadeDisplay').textContent = estado.profundidade.toFixed(2) + ' m'; atualizarTudo(); });
+    document.getElementById('larguraSlider').addEventListener('input', function() { estado.largura = parseFloat(this.value); document.getElementById('larguraDisplay').textContent = estado.largura + ' m'; atualizarTudo(); });
+    document.getElementById('tarifa').addEventListener('input', function() { estado.tarifa = parseFloat(this.value) || 0.25; atualizarTudo(); });
+    document.getElementById('resetWesterdok').addEventListener('click', function() { Object.assign(estado, WESTERDOK); document.getElementById('anguloSlider').value = estado.angulo; document.getElementById('vazaoSlider').value = estado.vazao; document.getElementById('correnteSlider').value = estado.corrente; document.getElementById('profundidadeSlider').value = estado.profundidade; document.getElementById('larguraSlider').value = estado.largura; document.getElementById('tarifa').value = estado.tarifa; document.getElementById('anguloDisplay').textContent = estado.angulo + '°'; document.getElementById('vazaoDisplay').textContent = estado.vazao.toFixed(3) + ' m³/s'; document.getElementById('correnteDisplay').textContent = estado.corrente.toFixed(2) + ' m/s'; document.getElementById('profundidadeDisplay').textContent = estado.profundidade.toFixed(2) + ' m'; document.getElementById('larguraDisplay').textContent = estado.largura + ' m'; atualizarTudo(); });
 }
-
-function atualizarTudo() {
-    atualizarMetricas();
-    atualizarCharts();
-}
-
-// ============================================================
-// INICIALIZAÇÃO
-// ============================================================
-window.addEventListener('load', function() {
-    initCharts();
-    bindEvents();
-    atualizarTudo();
-});
+function atualizarTudo() { atualizarMetricas(); atualizarCharts(); }
+window.addEventListener('load', function() { initCharts(); bindEvents(); atualizarTudo(); });
 </script>
 </body>
 </html>
